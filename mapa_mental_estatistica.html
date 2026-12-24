@@ -14181,5 +14181,30 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+<script id="kb-expand-toggle">
+/* Atalho: tecla E expande/recolhe todos os cards da aba ativa */
+(function(){
+  var SEL='.section-panel, .aula-panel';
+  function painelAtivo(){
+    var ps=[].slice.call(document.querySelectorAll(SEL));
+    var vis=function(p){ return p.getClientRects().length>0; };
+    return ps.filter(function(p){ return p.classList.contains('active') && vis(p); })[0] || ps.filter(vis)[0];
+  }
+  document.addEventListener('keydown', function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.key !== 'e' && e.key !== 'E') return;
+    var a=document.activeElement, t=((a && a.tagName) || '').toUpperCase();
+    if (t==='INPUT' || t==='TEXTAREA' || t==='SELECT' || (a && a.isContentEditable)) return;
+    var p=painelAtivo(); if (!p) return;
+    e.preventDefault();
+    var b=p.querySelector('.expand-btn');
+    if (b) { b.click(); return; }
+    var cs=p.querySelectorAll('.l1-card'), aberto=[].every.call(cs, function(c){ return c.classList.contains('open'); });
+    [].forEach.call(cs, function(c){ c.classList.toggle('open', !aberto); });
+  });
+  function dica(){ [].forEach.call(document.querySelectorAll('.expand-btn'), function(b){ if (!b.title) b.title='Atalho: tecla E'; }); }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', dica); else dica();
+})();
+</script>
 </body>
 </html>

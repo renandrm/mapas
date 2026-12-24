@@ -20,6 +20,13 @@ if "%msg%"=="" set "msg=atualizacao de mapas"
 echo.
 echo  [1/3] Preparando arquivos...
 git add -A
+if errorlevel 1 (
+  echo.
+  echo  ERRO ao preparar os arquivos. Leia a mensagem acima.
+  echo  Se algum arquivo estiver aberto em outro programa, feche e tente de novo.
+  pause
+  exit /b 1
+)
 
 git diff --cached --quiet
 if not errorlevel 1 (
@@ -32,7 +39,7 @@ if not errorlevel 1 (
 
 echo.
 echo  Arquivos que serao enviados:
-git diff --cached --name-only
+git --no-pager diff --cached --name-only
 
 echo.
 echo  [2/3] Registrando...
@@ -50,6 +57,7 @@ git push
 if errorlevel 1 (
   echo.
   echo  ERRO no envio. Verifique a internet e tente de novo.
+  echo  Se a mensagem acima falar em login, senha ou "rejected", copie o texto e mande para o Claude.
   pause
   exit /b 1
 )

@@ -135,17 +135,18 @@
 
 <div class="grid" id="grid">
 
-
-  <a class="card" target="_blank" rel="noopener" style="--c:#38bdf8" data-cat="todos" data-title="Plano SEFAZ-AL — 8 semanas"
-     href="plano_sefaz_al.html">
+  <a class="card" target="_blank" rel="noopener" style="--c:#38bdf8" data-cat="todos" data-title="Plano Base SEFAZ 2027 — 12 semanas"
+     href="plano_base_sefaz_2027.html">
     <div class="card-body">
       <div class="card-icon">🎯</div>
       <div class="card-cat">Plano de estudos</div>
-      <div class="card-title">Plano SEFAZ-AL — 8 semanas</div>
-      <div class="card-sub">25 atividades/semana · rendimento por questão · reforços automáticos</div>
+      <div class="card-title">Plano Base SEFAZ 2027 — 12 semanas</div>
+      <div class="card-sub">12 semanas · 28 atividades/semana · rendimento por questão · reforços automáticos</div>
     </div>
     <div class="card-footer"></div>
   </a>
+
+
   <a class="card" target="_blank" rel="noopener" style="--c:#38bdf8" data-cat="direito" data-title="Direito Tributário"
      href="mapa_mental_tributario.html">
     <div class="card-body">
@@ -175,17 +176,6 @@
       <div class="card-cat">Direito</div>
       <div class="card-title">Direito Tributário III</div>
       <div class="card-sub">LC 116/03, Fato Gerador, Base de Cálculo, Alíquotas</div>
-    </div>
-    <div class="card-footer"></div>
-  </a>
-
-  <a class="card" target="_blank" rel="noopener" style="--c:#f472b6" data-cat="direito" data-title="Legislação Tributária AL"
-     href="mapa_mental_legislacao_al.html">
-    <div class="card-body">
-      <div class="card-icon">⚖️</div>
-      <div class="card-cat">Direito</div>
-      <div class="card-title">Legislação Tributária — Alagoas</div>
-      <div class="card-sub">ICMS · IPVA · ITCD · Contribuinte Arretado — 18 abas ponderadas pela incidência nas questões</div>
     </div>
     <div class="card-footer"></div>
   </a>
@@ -489,7 +479,7 @@
     window.addEventListener('appinstalled', () => btnIns.classList.remove('show'));
 
     btnOff.addEventListener('click', () => {
-      const urls = [...document.querySelectorAll('a.card')].map(a => a.getAttribute('href')).concat(['questoes.html']);
+      const urls = [...document.querySelectorAll('a.card')].map(a => a.getAttribute('href'));
       const sw = navigator.serviceWorker.controller;
       if (!sw) { status.textContent = 'recarregue a página e tente de novo'; return; }
       btnOff.disabled = true;
