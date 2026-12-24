@@ -188,6 +188,8 @@
 .primats{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.primats:empty{display:none}
 .primats .chip{background:none;border:1px solid var(--line);border-radius:14px;color:var(--dim);font-size:.74rem;padding:3px 10px;cursor:pointer;font-family:inherit}
 .primats .chip.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}.primats .chip.todas{border-style:dashed;color:var(--mut)}
+.primats .chip.mais{border-style:dashed;color:var(--ac);font-weight:700;padding:3px 11px}.primats .chip .xm{margin-left:6px;opacity:.6}.primats .chip .xm:hover{opacity:1}
+.primats .nmat{background:#0b1220;border:1px solid var(--ac);border-radius:14px;color:var(--txt);font-size:.76rem;padding:3px 10px;font-family:inherit;width:220px;outline:none}
 </style>
 </head>
 <body>
@@ -268,7 +270,13 @@ function migra(){   // ids antigos (1..336, 28 por semana) -> semana*100 + posi�
   for(const k of ['feito','q','ref']){ const o={}; for(const id in (S[k]||{})) o[mp(id)]=S[k][id]; S[k]=o; } S.idv=2; }
 migra(); aplicaSemanas();
 function nSem(w){ if(w===NS) return DATA.sim.length; const v=parseInt((S.nSem||{})[w]??DATA.n0[w]??28,10); return Math.min(60,Math.max(10,isNaN(v)?28:v)); }
-function matsSem(w){ const t=Object.keys(DATA.mats), l=((S.matSem||{})[w]||[]).filter(x=>t.includes(x)); return l.length?t.filter(x=>l.includes(x)):t; }   // matérias da semana (padrão: todas)
+const CORX=['#e879f9','#2dd4bf','#fda4af','#93c5fd','#fcd34d','#bef264'];
+function aplicaMats(){   // matérias criadas pelo usuário (botão +): valem a partir da semana em que foram criadas
+  Object.keys(DATA.mats).forEach(k=>{ if(DATA.mats[k].extra) delete DATA.mats[k]; });
+  (S.matX||[]).forEach((x,i)=>{ DATA.mats[x.s]={nome:x.nome,peso:1,cor:x.cor||CORX[i%CORX.length],links:[],temas:[x.nome],gt:[],extra:true,desde:x.d,g:{tema:'REVISÃO GERAL — todos os assuntos de '+x.nome,det:[x.nome],detfull:['Todos os assuntos de '+x.nome],tec:[]}}; }); }
+aplicaMats();
+function matsOk(w){ return Object.keys(DATA.mats).filter(k=>!(DATA.mats[k].desde>w)); }
+function matsSem(w){ const t=matsOk(w), l=((S.matSem||{})[w]||[]).filter(x=>t.includes(x)); return l.length?t.filter(x=>l.includes(x)):t; }   // matérias da semana (padrão: todas)
 function montaAtiv(){   // monta as atividades de cada semana: 70% revisões gerais (por peso da matéria) + 30% prioritárias
   const L=[], rod={}, sig=Object.keys(DATA.mats);
   for(let w=1;w<=NS;w++){
@@ -288,6 +296,7 @@ S.priSem=S.priSem||{}; if(!S.tec&&DATA.tec0) S.tec=DATA.tec0;
 const PRI_MINQ=5;                       // amostra mínima para um assunto entrar na análise
 function matTec(nome,topo,caminho){     // matéria do Excel -> matéria do plano
   const n=nome.toLowerCase(), t=(topo||'').toLowerCase(), c=(caminho||'').toLowerCase();
+  for(const x of (S.matX||[])) if(n.includes(x.nome.toLowerCase())) return x.s;   // matéria criada pelo usuário: casa pelo nome
   if(/afo|financeiro|contabilidade p[úu]blica|or[çc]ament/.test(n)) return /setor p[úu]blico|dcasp|pcasp|mcasp|nbc tsp|patrim[ôo]nio p[úu]blico|varia[çc][õo]es patrimoniais/.test(t)?'CP':'FP';
   if(/tribut/.test(n)) return /reforma tribut|lc n?[º°.]* ?214|lei complementar n?[º°.]* ?214|lc n?[º°.]* ?227|\bibs\b|\bcbs\b|imposto seletivo/.test(c)?'RT':'DT';
   if(/custos/.test(n)) return 'CU';
@@ -388,8 +397,18 @@ async function impTec(inp){ const f=inp.files[0], msg=document.getElementById('p
 function proxSem(){ const w=semAlvo()+1; return w<NS?w:null; }
 function setN(v){ const w=proxSem(); if(!w) return; let n=parseInt(v,10); if(isNaN(n)) n=28; n=Math.min(60,Math.max(10,n)); S.nSem[w]=n; delete S.priSem[w]; salvar(); montaAtiv(); PD=null;
   setTimeout(()=>{ renderAll(); renderPri(); document.getElementById('pri-msg').textContent='✓ semana '+w+' com '+n+' atividades ('+(n-Math.round(.3*n))+' revisões gerais + '+Math.round(.3*n)+' prioritárias)'; },0); }   // adiado: o campo não pode ser redesenhado dentro do próprio evento
-let MATAB=false;
-function setMat(sg){ const w=proxSem(); if(!w) return; const t=Object.keys(DATA.mats); S.matSem=S.matSem||{};
+let MATAB=false, NOVAMAT=false;
+function sincMats(){ Object.keys(DATA.mats).forEach(k=>{ const m=DATA.mats[k]; if(m.extra){ CURTO[k]=m.nome.length>14?m.nome.slice(0,13)+'…':m.nome; MAPAS[k]=[]; } }); }
+function addMat(nome){ nome=(nome||'').replace(/[<>&"'`]/g,'').trim().slice(0,40); NOVAMAT=false; const w=proxSem(); if(!nome||!w){ renderPri(); return; }
+  if(Object.values(DATA.mats).some(m=>m.nome.toLowerCase()===nome.toLowerCase())){ renderPri(); document.getElementById('pri-msg').textContent='essa matéria já existe'; return; }
+  S.matX=S.matX||[]; let i=1; while(DATA.mats['X'+i]) i++; S.matX.push({s:'X'+i,nome,d:w,cor:CORX[S.matX.length%CORX.length]});
+  if(S.matSem&&S.matSem[w]) S.matSem[w].push('X'+i); delete S.priSem[w];
+  aplicaMats(); sincMats(); salvar(); montaAtiv(); PD=null; document.getElementById('f-mat').innerHTML=''; renderAll(); renderPri(); document.getElementById('pri-msg').textContent='✓ '+nome+' incluída a partir da semana '+w; }
+function podeDelMat(sg){ return !DATA.ativ.some(a=>a.mat===sg&&S.feito[a.id]); }
+function delMat(sg){ if(!podeDelMat(sg)) return; const nm=DATA.mats[sg].nome; S.matX=(S.matX||[]).filter(x=>x.s!==sg); for(const w in (S.matSem||{})) S.matSem[w]=S.matSem[w].filter(x=>x!==sg);
+  for(const w in S.priSem) if((S.priSem[w]||[]).some(x=>x&&x.m===sg)) delete S.priSem[w];
+  aplicaMats(); salvar(); montaAtiv(); PD=null; document.getElementById('f-mat').innerHTML=''; renderAll(); renderPri(); document.getElementById('pri-msg').textContent='✓ '+nm+' removida'; }
+function setMat(sg){ const w=proxSem(); if(!w) return; const t=matsOk(w); S.matSem=S.matSem||{};
   if(sg===null) delete S.matSem[w]; else { const c=new Set(matsSem(w)); c.has(sg)?c.delete(sg):c.add(sg); if(!c.size) return; if(c.size===t.length) delete S.matSem[w]; else S.matSem[w]=t.filter(x=>c.has(x)); }
   delete S.priSem[w]; salvar(); montaAtiv(); PD=null; renderAll(); renderPri(); const n=matsSem(w).length; document.getElementById('pri-msg').textContent='✓ semana '+w+' com '+(n===t.length?'todas as matérias':n+' matéria'+(n>1?'s':'')); }
 function togPri(k,v){ const w=semAlvo(), d=marcasPri(w); v?d.add(k):d.delete(k); renderPri(); document.getElementById('pri-msg').textContent='há alterações ainda não aplicadas'; document.getElementById('pri-btn').classList.add('sujo'); }
@@ -402,8 +421,8 @@ function renderPri(){
   info.textContent=tem?`Excel de ${new Date(S.tec.ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} · ${S.tec.tot.toLocaleString('pt-BR')} questões · ${S.tec.c.length} assuntos`:'nenhum Excel importado';
   info.title=tem?`Importado em ${new Date(S.tec.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}. Entram na análise os assuntos com ${PRI_MINQ} ou mais questões.`+(S.tec.ign.length?` Fora do plano: ${S.tec.ign.join(', ')}.`:''):'';
   const px=proxSem(), bn=document.getElementById('pri-n');
-  bn.innerHTML=px?`<label title="Total de atividades da semana ${px}: ${nSem(px)-Math.round(.3*nSem(px))} revisões gerais + ${Math.round(.3*nSem(px))} prioritárias (de 10 a 60)">Semana ${px}: <input type="number" min="10" max="60" inputmode="numeric" value="${nSem(px)}" onchange="setN(this.value)"> atividades</label><button class="mbtn ${MATAB?'on':''}" onclick="MATAB=!MATAB;renderPri()" title="escolher as matérias da semana ${px}">${matsSem(px).length===Object.keys(DATA.mats).length?'todas as matérias':matsSem(px).length+' de '+Object.keys(DATA.mats).length+' matérias'} ${MATAB?'▾':'▸'}</button>`:'';
-  document.getElementById('pri-mats').innerHTML=(px&&MATAB)?Object.keys(DATA.mats).map(sg=>`<button class="chip ${matsSem(px).includes(sg)?'on':''}" style="--c:${DATA.mats[sg].cor}" onclick="setMat('${sg}')" title="${DATA.mats[sg].nome}">${CURTO[sg]||DATA.mats[sg].nome}</button>`).join('')+`<button class="chip todas" onclick="setMat(null)">todas</button>`:'';
+  bn.innerHTML=px?`<label title="Total de atividades da semana ${px}: ${nSem(px)-Math.round(.3*nSem(px))} revisões gerais + ${Math.round(.3*nSem(px))} prioritárias (de 10 a 60)">Semana ${px}: <input type="number" min="10" max="60" inputmode="numeric" value="${nSem(px)}" onchange="setN(this.value)"> atividades</label><button class="mbtn ${MATAB?'on':''}" onclick="MATAB=!MATAB;renderPri()" title="escolher as matérias da semana ${px}">${matsSem(px).length===matsOk(px).length?'todas as matérias':matsSem(px).length+' de '+matsOk(px).length+' matérias'} ${MATAB?'▾':'▸'}</button>`:'';
+  document.getElementById('pri-mats').innerHTML=(px&&MATAB)?matsOk(px).map(sg=>`<button class="chip ${matsSem(px).includes(sg)?'on':''}" style="--c:${DATA.mats[sg].cor}" onclick="setMat('${sg}')" title="${DATA.mats[sg].nome}">${CURTO[sg]||DATA.mats[sg].nome}${DATA.mats[sg].extra&&podeDelMat(sg)?`<span class="xm" onclick="event.stopPropagation();delMat('${sg}')" title="remover esta matéria">×</span>`:''}</button>`).join('')+`<button class="chip todas" onclick="setMat(null)">todas</button>`+(NOVAMAT?`<input class="nmat" id="nm-in" maxlength="40" placeholder="nome da nova matéria e Enter" onkeydown="if(event.key==='Enter')addMat(this.value);else if(event.key==='Escape'){NOVAMAT=false;renderPri();}">`:`<button class="chip mais" onclick="NOVAMAT=true;renderPri();document.getElementById('nm-in').focus()" title="adicionar uma matéria a partir da semana ${px}">+</button>`):'';
   const sl=slotsPri(w), cur=S.priSem[w]||[];
   bsem.innerHTML = w<1 ? '<div class="vazio">A semana 1 tem só revisões gerais. As prioridades da semana 2 são definidas quando a semana 1 for concluída.</div>'
     : !sl.length ? '<div class="vazio">A semana '+w+' é de simulados e não tem atividades prioritárias.</div>'
@@ -614,7 +633,7 @@ function idxMapa(arq){   // lê o mapa uma vez e lista cada infográfico com aba
     const df={}; itens.forEach(i=>Object.keys(i.tk).forEach(k=>df[k]=(df[k]||0)+1)); itens.N=itens.length; itens.df=df; return itens; });
 }
 async function achaRes(sig,mn,nome,caminho,n){   // os n infográficos que mais combinam com o assunto
-  let arqs=mapasDe(sig,mn); if(FISCAL.test(nome+' '+caminho)) arqs=['mapa_mental_auditoria.html'].concat(arqs);
+  let arqs=mapasDe(sig,mn).filter(Boolean); if(!arqs.length) return []; if(FISCAL.test(nome+' '+caminho)) arqs=['mapa_mental_auditoria.html'].concat(arqs);
   const segs=(caminho||'').split(' › ').filter(Boolean); let nm=toks(nome).filter(k=>!/^\d/.test(k));
   if(!nm.length&&segs.length) nm=toks(segs.pop()).filter(k=>!/^\d/.test(k));          // nome genérico ("Disposições gerais"): usa o assunto-pai
   const q={}; toks(nome).forEach(k=>{ q[k]=/^\d/.test(k)?0.5:2; }); nm.forEach(k=>q[k]=2); toks(((nome||'').match(/[A-ZÀ-Ú]{2,}/g)||[]).join(' ')).forEach(k=>{ if(q[k]) q[k]=4; });   // siglas (ICMS, ADPF, LOA) pesam mais
@@ -645,10 +664,11 @@ function chaveRes(a){ return (a.pri?'p':a.ger?'g':'s')+a.mat+'|'+topicosAt(a).ma
 function textoRes(a){
   const T=topicosAt(a), pc=t=>Math.round(100*t.a/t.q), m=DATA.mats[a.mat];
   if(a.pri) return T.length?`<p><b>${T[0].n}</b> — seu acerto no TEC é de <b>${pc(T[0])}%</b> em ${T[0].q} questões${T[0].p?' · '+T[0].p:''}.</p>`:'<p>As prioridades desta semana ainda não foram definidas.</p>';
-  if(a.ger) return T.length?`<p>${(o=>o>0?(o+1)+'º assunto mais crítico':'Assunto mais crítico')(DATA.ativ.filter(b=>b.ger&&b.mat===a.mat&&b.sem===a.sem).indexOf(a))} de ${m.nome} no seu último Excel: <b>${T[0].n}</b> — ${pc(T[0])}% em ${T[0].q} questões${T[0].p?'<small> · '+T[0].p+'</small>':''}.</p>`:`<p>Não há questões de ${m.nome} no último Excel; segue o resumo geral do mapa.</p>`;
+  if(a.ger) return T.length?`<p>${(o=>o>0?(o+1)+'º assunto mais crítico':'Assunto mais crítico')(DATA.ativ.filter(b=>b.ger&&b.mat===a.mat&&b.sem===a.sem).indexOf(a))} de ${m.nome} no seu último Excel: <b>${T[0].n}</b> — ${pc(T[0])}% em ${T[0].q} questões${T[0].p?'<small> · '+T[0].p+'</small>':''}.</p>`:`<p>Não há questões de ${m.nome} no último Excel${(MAPAS[a.mat]||[]).length?'; segue o resumo geral do mapa':''}.</p>`;
   return `<p>${a.tema}</p>`;
 }
 async function montaRes(a){
+  if(!(MAPAS[a.mat]||[]).length) return '<div class="rload">Esta matéria não tem mapa mental ligado ao plano.</div>';
   const T=topicosAt(a); let blocos=[];
   if(T.length){ for(const t of T){ let its=await achaRes(t.m||a.mat,t.mn,t.n,t.p,a.pri?2:1); const sg=(t.p||'').split(' › ').filter(Boolean);
       if(!its.length&&sg.length) its=await achaRes(t.m||a.mat,t.mn,sg[sg.length-1],sg.slice(0,-1).join(' › '),1);   // nada com o nome: tenta o assunto-pai
@@ -716,7 +736,7 @@ function exportar(){
 }
 function importar(inp){
   const f=inp.files[0]; if(!f) return; const r=new FileReader();
-  r.onload=()=>{ try{ PD=null; const d=JSON.parse(r.result); if(!d||typeof d!=='object') throw 0; S={feito:d.feito||{},q:d.q||{},nota:d.nota||{},ref:d.ref||{},aberta:d.aberta||{},obs:d.obs||{},tec:d.tec||null,snap:d.snap||{},priSem:d.priSem||{},nSem:d.nSem||{},matSem:d.matSem||{},extra:d.extra||0,idv:d.idv,view:'meta'}; migra(); aplicaSemanas(); if(!S.tec&&DATA.tec0) S.tec=DATA.tec0; montaAtiv(); salvar(); renderAll(); }catch(e){ alert('Arquivo inválido.'); } inp.value=''; };
+  r.onload=()=>{ try{ PD=null; const d=JSON.parse(r.result); if(!d||typeof d!=='object') throw 0; S={feito:d.feito||{},q:d.q||{},nota:d.nota||{},ref:d.ref||{},aberta:d.aberta||{},obs:d.obs||{},tec:d.tec||null,snap:d.snap||{},priSem:d.priSem||{},nSem:d.nSem||{},matSem:d.matSem||{},matX:d.matX||[],extra:d.extra||0,idv:d.idv,view:'meta'}; migra(); aplicaSemanas(); aplicaMats(); sincMats(); if(!S.tec&&DATA.tec0) S.tec=DATA.tec0; montaAtiv(); salvar(); renderAll(); }catch(e){ alert('Arquivo inválido.'); } inp.value=''; };
   r.readAsText(f);
 }
 
@@ -729,6 +749,7 @@ function aplicaView(){
   }
 }
 function renderAll(){ renderKpis(); renderMats(); renderSemanas(); aplicaView(); if(S.view==='pri') renderPri(); }
+sincMats();
 renderAll();
 let _rt; window.addEventListener('resize',()=>{clearTimeout(_rt);_rt=setTimeout(renderMats,150);});
 </script>
