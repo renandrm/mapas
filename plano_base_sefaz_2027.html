@@ -611,14 +611,14 @@ function topicosAt(a){   // assuntos que o resumo da atividade cobre
   if(a.pri){ const x=(S.priSem[a.sem]||[])[a.pk]; return x?[x]:[]; }
   if(!a.ger||!S.tec||!S.tec.c) return [];
   const R=rankPri(a.sem).filter(c=>c.m===a.mat); if(!R.length) return [];
-  const ordem=DATA.ativ.filter(b=>b.ger&&b.mat===a.mat&&b.sem===a.sem).indexOf(a), ini=(Math.max(ordem,0)*3)%R.length;   // cada revisão geral da semana cobre 3 pontos fracos diferentes
-  return [0,1,2].map(k=>R[(ini+k)%R.length]).filter((c,i,l)=>l.indexOf(c)===i);
+  const ordem=DATA.ativ.filter(b=>b.ger&&b.mat===a.mat&&b.sem===a.sem).indexOf(a), ini=Math.max(ordem,0)%R.length;   // só o assunto mais crítico; a 2ª revisão geral da matéria na semana pega o seguinte
+  return [R[ini]];
 }
 function chaveRes(a){ return (a.pri?'p':a.ger?'g':'s')+a.mat+'|'+topicosAt(a).map(t=>t.k).join(';')+'|'+(a.tema||''); }
 function textoRes(a){
   const T=topicosAt(a), pc=t=>Math.round(100*t.a/t.q), m=DATA.mats[a.mat];
   if(a.pri) return T.length?`<p><b>${T[0].n}</b> — seu acerto no TEC é de <b>${pc(T[0])}%</b> em ${T[0].q} questões${T[0].p?' · '+T[0].p:''}.</p>`:'<p>As prioridades desta semana ainda não foram definidas.</p>';
-  if(a.ger) return T.length?`<p>Revise a matéria inteira, começando pelos pontos mais fracos no seu último Excel:</p><ol>${T.map(t=>`<li><b>${t.n}</b> — ${pc(t)}% em ${t.q} questões${t.p?'<small> · '+t.p+'</small>':''}</li>`).join('')}</ol>`:`<p>Não há questões de ${m.nome} no último Excel; segue o resumo geral do mapa.</p>`;
+  if(a.ger) return T.length?`<p>${(o=>o>0?(o+1)+'º assunto mais crítico':'Assunto mais crítico')(DATA.ativ.filter(b=>b.ger&&b.mat===a.mat&&b.sem===a.sem).indexOf(a))} de ${m.nome} no seu último Excel: <b>${T[0].n}</b> — ${pc(T[0])}% em ${T[0].q} questões${T[0].p?'<small> · '+T[0].p+'</small>':''}.</p>`:`<p>Não há questões de ${m.nome} no último Excel; segue o resumo geral do mapa.</p>`;
   return `<p>${a.tema}</p>`;
 }
 async function montaRes(a){
@@ -626,7 +626,7 @@ async function montaRes(a){
   if(T.length){ for(const t of T){ let its=await achaRes(t.m||a.mat,t.mn,t.n,t.p,a.pri?2:1); const sg=(t.p||'').split(' › ').filter(Boolean);
       if(!its.length&&sg.length) its=await achaRes(t.m||a.mat,t.mn,sg[sg.length-1],sg.slice(0,-1).join(' › '),1);   // nada com o nome: tenta o assunto-pai
       blocos.push({t,its}); } }
-  else if(a.ger||a.pri) blocos.push({t:null,its:await geralRes(a.mat,2)});
+  else if(a.ger||a.pri) blocos.push({t:null,its:await geralRes(a.mat,1)});
   else { const sigs=(a.qf&&a.qf.startsWith('mat=')?a.qf.slice(4).split(','):[a.mat]).filter(s=>MAPAS[s]); blocos.push({t:null,its:await geralRes(sigs[0]||a.mat,2)}); }
   return blocos.map(b=>(b.t&&!b.its.length?`<div class="rload">Sem infográfico no mapa para “${b.t.n}”.</div>`:'')+b.its.map(i=>`<div class="rfig"><div class="rcap">${b.t?'Para “'+b.t.n+'”: ':''}${i.mapa} · ${i.aba}${i.res?' · resumo da aba':' › '+i.card+(i.t2&&i.t2!==i.card?' › '+i.t2:'')}</div><div class="rsvg" onclick="this.classList.toggle('zoom')" title="clique para ampliar ou reduzir">${i.html}</div></div>`).join('')).join('');
 }
