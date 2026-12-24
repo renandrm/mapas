@@ -184,6 +184,10 @@
 .panel h2 .prinfo{margin-left:auto;font-size:.74rem;font-weight:400;color:var(--mut);cursor:help}
 .panel h2 .ajuda{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);color:var(--mut);font-size:.7rem;font-weight:400;cursor:help}
 .prirank h3.colap{cursor:pointer;user-select:none}.prirank h3.colap .seta{color:var(--mut);font-size:.8rem;width:12px}
+.pribar .mbtn{background:none;border:1px dashed var(--line);color:var(--mut);font-weight:400;padding:5px 10px;font-size:.78rem;margin-left:8px}.pribar .mbtn.on,.pribar .mbtn:hover{color:var(--txt)}
+.primats{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.primats:empty{display:none}
+.primats .chip{background:none;border:1px solid var(--line);border-radius:14px;color:var(--dim);font-size:.74rem;padding:3px 10px;cursor:pointer;font-family:inherit}
+.primats .chip.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}.primats .chip.todas{border-style:dashed;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -230,6 +234,7 @@
     <section class="panel" style="margin-top:0">
       <h2>Prioridades <span class="ajuda" title="Exporte no TEC o seu desempenho por assunto (Excel) e importe aqui ao concluir cada semana. O plano calcula os assuntos mais fracos e reserva para eles 30% das atividades da semana seguinte; o mesmo Excel alimenta a aba Rendimento. Para trocar algum assunto, marque ou desmarque na lista e clique em Atualizar.">?</span><span class="prinfo" id="pri-info"></span></h2>
       <div class="pribar"><label class="imp">Importar Excel<input type="file" accept=".xlsx" style="display:none" onchange="impTec(this)"></label><button id="pri-btn" onclick="aplicaPri()">Atualizar</button><span class="prin" id="pri-n"></span><span id="pri-msg"></span></div>
+      <div class="primats" id="pri-mats"></div>
       <div class="prisem" id="pri-sem"></div>
       <div class="prirank" id="pris"></div>
     </section>
@@ -263,13 +268,14 @@ function migra(){   // ids antigos (1..336, 28 por semana) -> semana*100 + posi�
   for(const k of ['feito','q','ref']){ const o={}; for(const id in (S[k]||{})) o[mp(id)]=S[k][id]; S[k]=o; } S.idv=2; }
 migra(); aplicaSemanas();
 function nSem(w){ if(w===NS) return DATA.sim.length; const v=parseInt((S.nSem||{})[w]??DATA.n0[w]??28,10); return Math.min(60,Math.max(10,isNaN(v)?28:v)); }
+function matsSem(w){ const t=Object.keys(DATA.mats), l=((S.matSem||{})[w]||[]).filter(x=>t.includes(x)); return l.length?t.filter(x=>l.includes(x)):t; }   // matérias da semana (padrão: todas)
 function montaAtiv(){   // monta as atividades de cada semana: 70% revisões gerais (por peso da matéria) + 30% prioritárias
   const L=[], rod={}, sig=Object.keys(DATA.mats);
   for(let w=1;w<=NS;w++){
     if(w===NS){ DATA.sim.forEach((x,i)=>L.push(Object.assign({},x,{sem:w,id:w*100+i+1}))); continue; }
-    const N=nSem(w), P=Math.round(.3*N), G=N-P, cnt={};
+    const N=nSem(w), P=Math.round(.3*N), G=N-P, cnt={}, sig=matsSem(w), sp=sig.reduce((t,x)=>t+DATA.mats[x].peso,0);
     if(G>=sig.length){ sig.forEach(s=>cnt[s]=1);
-      for(let k=sig.length;k<G;k++){ let b=null,bv=-1e9; sig.forEach(s=>{ const v=DATA.mats[s].peso*G/28-cnt[s]; if(v>bv+1e-9){ bv=v; b=s; } }); cnt[b]++; } }
+      for(let k=sig.length;k<G;k++){ let b=null,bv=-1e9; sig.forEach(s=>{ const v=DATA.mats[s].peso*G/sp-cnt[s]; if(v>bv+1e-9){ bv=v; b=s; } }); cnt[b]++; } }
     else [...sig].sort((x,y)=>DATA.mats[y].peso-DATA.mats[x].peso).slice(0,G).forEach(s=>cnt[s]=1);
     let pos=0; const mx=Math.max(...Object.values(cnt));
     for(let k=0;k<mx;k++) sig.forEach(s=>{ if((cnt[s]||0)>k){ rod[s]=(rod[s]||0)+1; L.push(Object.assign({tipo:'Q',ger:true,rod:rod[s],sem:w,mat:s,id:w*100+(++pos)},DATA.mats[s].g)); } });
@@ -341,7 +347,7 @@ function analisaTec(linhas){
 }
 function rankPri(w){                    // fraqueza (acerto suavizado) × peso do TEC × peso da matéria no plano
   const ant=new Set(((S.priSem[w-1])||[]).filter(Boolean).map(x=>x.k));
-  return S.tec.c.map(c=>{ const pa=(c.a+0.75*5)/(c.q+5); let sc=(1-pa)*(c.w||1)*(1+0.2*(DATA.mats[c.m].peso-1)); if(ant.has(c.k)) sc*=0.7; return Object.assign({},c,{sc}); }).sort((x,y)=>y.sc-x.sc);
+  const ms=matsSem(w); return S.tec.c.filter(c=>ms.includes(c.m)).map(c=>{ const pa=(c.a+0.75*5)/(c.q+5); let sc=(1-pa)*(c.w||1)*(1+0.2*(DATA.mats[c.m].peso-1)); if(ant.has(c.k)) sc*=0.7; return Object.assign({},c,{sc}); }).sort((x,y)=>y.sc-x.sc);
 }
 const feitaAt=id=>!!(S.feito[id]||(S.q[id]&&S.q[id].t>0));
 function semAlvo(){ let w=1; while(w<NS&&DATA.ativ.filter(a=>a.sem===w).every(a=>S.feito[a.id])) w++; return w; }
@@ -382,6 +388,10 @@ async function impTec(inp){ const f=inp.files[0], msg=document.getElementById('p
 function proxSem(){ const w=semAlvo()+1; return w<NS?w:null; }
 function setN(v){ const w=proxSem(); if(!w) return; let n=parseInt(v,10); if(isNaN(n)) n=28; n=Math.min(60,Math.max(10,n)); S.nSem[w]=n; delete S.priSem[w]; salvar(); montaAtiv(); PD=null;
   setTimeout(()=>{ renderAll(); renderPri(); document.getElementById('pri-msg').textContent='✓ semana '+w+' com '+n+' atividades ('+(n-Math.round(.3*n))+' revisões gerais + '+Math.round(.3*n)+' prioritárias)'; },0); }   // adiado: o campo não pode ser redesenhado dentro do próprio evento
+let MATAB=false;
+function setMat(sg){ const w=proxSem(); if(!w) return; const t=Object.keys(DATA.mats); S.matSem=S.matSem||{};
+  if(sg===null) delete S.matSem[w]; else { const c=new Set(matsSem(w)); c.has(sg)?c.delete(sg):c.add(sg); if(!c.size) return; if(c.size===t.length) delete S.matSem[w]; else S.matSem[w]=t.filter(x=>c.has(x)); }
+  delete S.priSem[w]; salvar(); montaAtiv(); PD=null; renderAll(); renderPri(); const n=matsSem(w).length; document.getElementById('pri-msg').textContent='✓ semana '+w+' com '+(n===t.length?'todas as matérias':n+' matéria'+(n>1?'s':'')); }
 function togPri(k,v){ const w=semAlvo(), d=marcasPri(w); v?d.add(k):d.delete(k); renderPri(); document.getElementById('pri-msg').textContent='há alterações ainda não aplicadas'; document.getElementById('pri-btn').classList.add('sujo'); }
 function aplicaPri(){ const w=semAlvo(), msg=document.getElementById('pri-msg');
   if(!S.tec){ msg.textContent='importe primeiro o Excel de desempenho'; return; } if(w<1||!slotsPri(w).length){ msg.textContent=w<1?'a semana 1 tem só revisões gerais; as prioridades começam na semana 2':'esta semana não tem atividades prioritárias'; return; }
@@ -392,7 +402,8 @@ function renderPri(){
   info.textContent=tem?`Excel de ${new Date(S.tec.ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} · ${S.tec.tot.toLocaleString('pt-BR')} questões · ${S.tec.c.length} assuntos`:'nenhum Excel importado';
   info.title=tem?`Importado em ${new Date(S.tec.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}. Entram na análise os assuntos com ${PRI_MINQ} ou mais questões.`+(S.tec.ign.length?` Fora do plano: ${S.tec.ign.join(', ')}.`:''):'';
   const px=proxSem(), bn=document.getElementById('pri-n');
-  bn.innerHTML=px?`<label title="Total de atividades da semana ${px}: ${nSem(px)-Math.round(.3*nSem(px))} revisões gerais + ${Math.round(.3*nSem(px))} prioritárias (de 10 a 60)">Semana ${px}: <input type="number" min="10" max="60" inputmode="numeric" value="${nSem(px)}" onchange="setN(this.value)"> atividades</label>`:'';
+  bn.innerHTML=px?`<label title="Total de atividades da semana ${px}: ${nSem(px)-Math.round(.3*nSem(px))} revisões gerais + ${Math.round(.3*nSem(px))} prioritárias (de 10 a 60)">Semana ${px}: <input type="number" min="10" max="60" inputmode="numeric" value="${nSem(px)}" onchange="setN(this.value)"> atividades</label><button class="mbtn ${MATAB?'on':''}" onclick="MATAB=!MATAB;renderPri()" title="escolher as matérias da semana ${px}">${matsSem(px).length===Object.keys(DATA.mats).length?'todas as matérias':matsSem(px).length+' de '+Object.keys(DATA.mats).length+' matérias'} ${MATAB?'▾':'▸'}</button>`:'';
+  document.getElementById('pri-mats').innerHTML=(px&&MATAB)?Object.keys(DATA.mats).map(sg=>`<button class="chip ${matsSem(px).includes(sg)?'on':''}" style="--c:${DATA.mats[sg].cor}" onclick="setMat('${sg}')" title="${DATA.mats[sg].nome}">${CURTO[sg]||DATA.mats[sg].nome}</button>`).join('')+`<button class="chip todas" onclick="setMat(null)">todas</button>`:'';
   const sl=slotsPri(w), cur=S.priSem[w]||[];
   bsem.innerHTML = w<1 ? '<div class="vazio">A semana 1 tem só revisões gerais. As prioridades da semana 2 são definidas quando a semana 1 for concluída.</div>'
     : !sl.length ? '<div class="vazio">A semana '+w+' é de simulados e não tem atividades prioritárias.</div>'
@@ -571,8 +582,8 @@ function renderSemanas(){
   box.innerHTML=`<div class="tiles">${tiles}</div><div class="semwrap">${cab}${linhas}</div>`+(tudoFeito?`<div class="sem" style="padding:14px 16px;color:#86efac;font-weight:700;margin-top:12px">✓ As ${NS} semanas estão concluídas. Hora de montar o próximo ciclo.</div>`:'');
 }
 function moveSim(de,para){ const o={}; for(const id in S.feito){ const n=+id; o[Math.floor(n/100)===de?para*100+n%100:n]=S.feito[id]; } S.feito=o; }
-function addSem(){ const v=NS; S.extra=(S.extra||0)+1; moveSim(v,v+1); delete S.priSem[v]; delete S.nSem[v]; salvar(); aplicaSemanas(); montaAtiv(); PD=null; renderAll(); }   // a nova semana ocupa o lugar da de simulados, que vai para o fim
-function delSem(){ if(!(S.extra>0)||DATA.ativ.some(a=>a.sem===NS-1&&S.feito[a.id])) return; const v=NS; S.extra--; delete S.priSem[v-1]; delete S.nSem[v-1]; for(const id in S.feito) if(Math.floor(+id/100)===v-1) delete S.feito[id]; moveSim(v,v-1); if(S.semSel>v-1) S.semSel=v-1; salvar(); aplicaSemanas(); montaAtiv(); PD=null; renderAll(); }
+function addSem(){ const v=NS; S.extra=(S.extra||0)+1; moveSim(v,v+1); delete S.priSem[v]; delete S.nSem[v]; if(S.matSem) delete S.matSem[v]; salvar(); aplicaSemanas(); montaAtiv(); PD=null; renderAll(); }   // a nova semana ocupa o lugar da de simulados, que vai para o fim
+function delSem(){ if(!(S.extra>0)||DATA.ativ.some(a=>a.sem===NS-1&&S.feito[a.id])) return; const v=NS; S.extra--; delete S.priSem[v-1]; delete S.nSem[v-1]; if(S.matSem) delete S.matSem[v-1]; for(const id in S.feito) if(Math.floor(+id/100)===v-1) delete S.feito[id]; moveSim(v,v-1); if(S.semSel>v-1) S.semSel=v-1; salvar(); aplicaSemanas(); montaAtiv(); PD=null; renderAll(); }
 function selSem(n){ S.semSel=n; salvar(); renderSemanas(); }
 /* ---------- resumo de cada atividade: texto pelas prioridades + infográficos buscados nos mapas mentais ---------- */
 const MAPAS={DT:['mapa_mental_tributario.html','mapa_mental_tributario2.html'],CG:['mapa_mental_contabilidade_completo.html'],PT:['mapa_mental_portugues.html'],DC:['mapa_mental_constitucional.html'],DA:['mapa_mental_administrativo.html'],RT:['mapa_mental_reftrib.html','mapa_mental_reftrib2.html'],AF:['mapa_mental_auditoria.html'],RL:['mapa_mental_raciocinio_logico.html'],MF:['mapa_mental_financeira.html'],ES:['mapa_mental_estatistica.html'],CU:['mapa_mental_contabilidade_custos.html'],FP:['mapa_mental_afo.html'],CP:['mapa_mental_contabilidade_publica.html'],TI:['mapa_banco_de_dados.html','mapa_ciencia_de_dados.html','mapa_eng_software.html'],EC:['mapa_mental_economia.html'],DR:['mapa_mental_civil.html','mapa_mental_empresarial.html','mapa_mental_penal.html']};
@@ -705,7 +716,7 @@ function exportar(){
 }
 function importar(inp){
   const f=inp.files[0]; if(!f) return; const r=new FileReader();
-  r.onload=()=>{ try{ PD=null; const d=JSON.parse(r.result); if(!d||typeof d!=='object') throw 0; S={feito:d.feito||{},q:d.q||{},nota:d.nota||{},ref:d.ref||{},aberta:d.aberta||{},obs:d.obs||{},tec:d.tec||null,snap:d.snap||{},priSem:d.priSem||{},nSem:d.nSem||{},extra:d.extra||0,idv:d.idv,view:'meta'}; migra(); aplicaSemanas(); if(!S.tec&&DATA.tec0) S.tec=DATA.tec0; montaAtiv(); salvar(); renderAll(); }catch(e){ alert('Arquivo inválido.'); } inp.value=''; };
+  r.onload=()=>{ try{ PD=null; const d=JSON.parse(r.result); if(!d||typeof d!=='object') throw 0; S={feito:d.feito||{},q:d.q||{},nota:d.nota||{},ref:d.ref||{},aberta:d.aberta||{},obs:d.obs||{},tec:d.tec||null,snap:d.snap||{},priSem:d.priSem||{},nSem:d.nSem||{},matSem:d.matSem||{},extra:d.extra||0,idv:d.idv,view:'meta'}; migra(); aplicaSemanas(); if(!S.tec&&DATA.tec0) S.tec=DATA.tec0; montaAtiv(); salvar(); renderAll(); }catch(e){ alert('Arquivo inválido.'); } inp.value=''; };
   r.readAsText(f);
 }
 
