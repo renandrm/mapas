@@ -2365,7 +2365,7 @@
     <div class="expand-wrap"><button class="expand-btn" onclick="toggleAll('panel-2')">&#8862; Expandir tudo</button></div>
     <div class="mm-grid cols-2">
       <div class="l1-card" onclick="toggleCard(this)">
-        <div class="l1-header"><span class="icon">📊</span><span class="l1-title">Esperança e Variância</span><span class="toggle">&#9654;</span></div>
+        <div class="l1-header"><span class="icon">📊</span><span class="l1-title">Esperança — E(X)</span><span class="toggle">&#9654;</span></div>
         <div class="l2-list">
           <div class="l2-item">
                       <div class="l2-title">Definição<span class="l2-toggle">▶</span></div>
@@ -2450,6 +2450,11 @@
                         </svg>
                       </div>
                     </div>
+        </div>
+      </div>
+      <div class="l1-card" onclick="toggleCard(this)">
+        <div class="l1-header"><span class="icon">📏</span><span class="l1-title">Variância — Var(X)</span><span class="toggle">&#9654;</span></div>
+        <div class="l2-list">
           <div class="l2-item">
                       <div class="l2-title">Definição e Fórmula Atalho<span class="l2-toggle">▶</span></div>
                       <div class="l3-pills">
@@ -2505,6 +2510,82 @@
 <text x="375.4" y="136.8" xml:space="preserve" font-family="monospace" font-size="11.0" fill="#fde68a">variância</text>
 </svg></div>
           </div>
+                    </div>
+          <div class="l2-item">
+                      <div class="l2-title">Propriedades da Variância — Demonstrações<span class="l2-toggle">&#9654;</span></div>
+                      <div class="l3-pills"><div class="svg-row"><!--mkVarDemo--><svg viewBox="0 0 1180 956" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:1180px;display:block;margin:8px auto;cursor:zoom-in;">
+<rect width="1180" height="956" rx="12" fill="#0f172a"/>
+<rect x="20" y="12" width="1140" height="46" rx="8" fill="#0f3d30" stroke="#34d399" stroke-width="1.5"/>
+<text x="590" y="34" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle" fill="#34d399">PROPRIEDADES DA VARIÂNCIA — DEMONSTRAÇÕES</text>
+<text x="590" y="51" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">Tudo sai da definição Var(X) = E[(X − μ)²], com μ = E(X), mais a linearidade da esperança</text>
+<text x="20" y="82" font-family="monospace" font-size="14" font-weight="bold" fill="#fbbf24">① PONTO DE PARTIDA</text>
+<rect x="20" y="90" width="1140" height="46" rx="6" fill="#3a2f10"/>
+<text x="590" y="108" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#fbbf24">DEFINIÇÃO: Var(X) = E[(X − μ)²]  ·  μ = E(X)  ·  variância = média dos desvios ao quadrado</text>
+<text x="590" y="127" font-family="monospace" font-size="11" text-anchor="middle" fill="#fde68a">FERRAMENTA: E(aX + b) = a·E(X) + b   e   E(X + Y) = E(X) + E(Y)  (vale sempre, com ou sem independência)</text>
+<text x="20" y="162" font-family="monospace" font-size="14" font-weight="bold" fill="#fbbf24">② UMA VARIÁVEL</text>
+<rect x="20" y="170" width="1140" height="58" rx="7" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<circle cx="42" cy="199" r="11" fill="#065f46"/>
+<text x="42" y="203.0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">1</text>
+<text x="62" y="203.0" font-family="monospace" font-size="11.5" font-weight="bold" fill="#6ee7b7">Var(X) = E(X²) − [E(X)]²</text>
+<text x="392" y="193" font-family="monospace" font-size="11" fill="#e2e8f0">E[(X − μ)²] = E[X² − 2μX + μ²] = E(X²) − 2μ·E(X) + μ² = E(X²) − 2μ² + μ² = E(X²) − μ²</text>
+<text x="392" y="212" font-family="monospace" font-size="11" fill="#94a3b8">fórmula atalho: "média dos quadrados menos o quadrado da média"</text>
+<rect x="20" y="234" width="1140" height="39" rx="7" fill="#172033" stroke="#334155" stroke-width="1"/>
+<circle cx="42" cy="253" r="11" fill="#065f46"/>
+<text x="42" y="257.5" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">2</text>
+<text x="62" y="257.5" font-family="monospace" font-size="11.5" font-weight="bold" fill="#6ee7b7">Var(a) = 0</text>
+<text x="392" y="257" font-family="monospace" font-size="11" fill="#e2e8f0">E(a) = a   →   Var(a) = E[(a − a)²] = E(0) = 0   (constante não varia)</text>
+<rect x="20" y="279" width="1140" height="58" rx="7" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<circle cx="42" cy="308" r="11" fill="#065f46"/>
+<text x="42" y="312.0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">3</text>
+<text x="62" y="312.0" font-family="monospace" font-size="11.5" font-weight="bold" fill="#6ee7b7">Var(X + b) = Var(X)</text>
+<text x="392" y="302" font-family="monospace" font-size="11" fill="#e2e8f0">E(X + b) = μ + b   →   desvio: (X + b) − (μ + b) = X − μ   →   E[(X − μ)²] = Var(X)</text>
+<text x="392" y="321" font-family="monospace" font-size="11" fill="#94a3b8">somar constante desloca tudo junto: os desvios em relação à média não mudam</text>
+<rect x="20" y="343" width="1140" height="58" rx="7" fill="#172033" stroke="#334155" stroke-width="1"/>
+<circle cx="42" cy="372" r="11" fill="#065f46"/>
+<text x="42" y="376.0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">4</text>
+<text x="62" y="376.0" font-family="monospace" font-size="11.5" font-weight="bold" fill="#6ee7b7">Var(aX) = a² · Var(X)</text>
+<text x="392" y="366" font-family="monospace" font-size="11" fill="#e2e8f0">E(aX) = aμ   →   E[(aX − aμ)²] = E[a² · (X − μ)²] = a² · E[(X − μ)²] = a² · Var(X)</text>
+<text x="392" y="385" font-family="monospace" font-size="11" fill="#94a3b8">consequência: DP(aX) = |a| · DP(X)  (no desvio-padrão a constante sai em MÓDULO)</text>
+<rect x="20" y="407" width="1140" height="39" rx="7" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<circle cx="42" cy="426" r="11" fill="#065f46"/>
+<text x="42" y="430.5" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">5</text>
+<text x="62" y="430.5" font-family="monospace" font-size="11.5" font-weight="bold" fill="#6ee7b7">Var(aX + b) = a² · Var(X)</text>
+<text x="392" y="430" font-family="monospace" font-size="11" fill="#e2e8f0">junta 3 e 4: b some (translação) e a sai ao quadrado (escala)</text>
+<text x="20" y="472" font-family="monospace" font-size="14" font-weight="bold" fill="#fbbf24">③ DUAS VARIÁVEIS E SOMAS</text>
+<rect x="20" y="480" width="1140" height="58" rx="7" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<circle cx="42" cy="509" r="11" fill="#065f46"/>
+<text x="42" y="513.0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">6</text>
+<text x="62" y="513.0" font-family="monospace" font-size="11.5" font-weight="bold" fill="#6ee7b7">Var(X ± Y) = Var(X) + Var(Y) ± 2·Cov(X,Y)</text>
+<text x="392" y="503" font-family="monospace" font-size="11" fill="#e2e8f0">E[((X − μx) ± (Y − μy))²] = E[(X − μx)²] + E[(Y − μy)²] ± 2 · E[(X − μx)(Y − μy)]</text>
+<text x="392" y="522" font-family="monospace" font-size="11" fill="#94a3b8">o último termo é a covariância: Cov(X,Y) = E[(X − μx)(Y − μy)] = E(XY) − E(X)·E(Y)</text>
+<rect x="20" y="544" width="1140" height="58" rx="7" fill="#172033" stroke="#334155" stroke-width="1"/>
+<circle cx="42" cy="573" r="11" fill="#065f46"/>
+<text x="42" y="577.0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">7</text>
+<text x="62" y="577.0" font-family="monospace" font-size="11.5" font-weight="bold" fill="#6ee7b7">Independentes: Var(X ± Y) = Var(X) + Var(Y)</text>
+<text x="392" y="567" font-family="monospace" font-size="11" fill="#e2e8f0">independência  →  E(XY) = E(X)·E(Y)  →  Cov(X,Y) = 0  →  o termo ± 2·Cov desaparece</text>
+<text x="392" y="586" font-family="monospace" font-size="11" fill="#94a3b8">por isso, na DIFERENÇA de independentes, as variâncias também se SOMAM</text>
+<rect x="20" y="608" width="1140" height="58" rx="7" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<circle cx="42" cy="637" r="11" fill="#065f46"/>
+<text x="42" y="641.0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">8</text>
+<text x="62" y="641.0" font-family="monospace" font-size="11.5" font-weight="bold" fill="#6ee7b7">Combinação linear aX + bY</text>
+<text x="392" y="631" font-family="monospace" font-size="11" fill="#e2e8f0">Var(aX + bY) = a² · Var(X) + b² · Var(Y) + 2ab · Cov(X,Y)</text>
+<text x="392" y="650" font-family="monospace" font-size="11" fill="#94a3b8">aplica a 4 em cada parcela e a 6 na soma; Cov(aX, bY) = ab · Cov(X,Y)</text>
+<rect x="20" y="672" width="1140" height="58" rx="7" fill="#172033" stroke="#334155" stroke-width="1"/>
+<circle cx="42" cy="701" r="11" fill="#065f46"/>
+<text x="42" y="705.0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">9</text>
+<text x="62" y="705.0" font-family="monospace" font-size="11.5" font-weight="bold" fill="#6ee7b7">Média amostral: Var(X̄) = σ²/n</text>
+<text x="392" y="695" font-family="monospace" font-size="11" fill="#e2e8f0">Var(ΣXᵢ / n) = (1/n²) · Σ Var(Xᵢ) = (1/n²) · n · σ² = σ²/n</text>
+<text x="392" y="714" font-family="monospace" font-size="11" fill="#94a3b8">exige X₁ … Xₙ independentes, cada um com variância σ²; base do erro-padrão σ/√n</text>
+<rect x="20" y="740" width="1140" height="46" rx="6" fill="#14321f"/>
+<text x="590" y="758" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#86efac">EXEMPLO: Var(X) = 4 · Var(Y) = 9 · Z = 2X − 3Y + 5</text>
+<text x="590" y="777" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">Independentes: Var(Z) = 2²·4 + (−3)²·9 = 16 + 81 = 97     ·     Com Cov(X,Y) = 1: 97 + 2·2·(−3)·1 = 85</text>
+<rect x="20" y="798" width="1140" height="148" rx="10" fill="#1a0a0a" stroke="#f87171" stroke-width="1.5"/>
+<text x="40" y="824" font-family="monospace" font-size="14" font-weight="bold" fill="#f87171">⚠ PEGADINHAS DE PROVA</text>
+<text x="40" y="850" font-family="monospace" font-size="11" fill="#fca5a5">• Var(X − Y) = Var(X) + Var(Y) para independentes: variâncias NUNCA se subtraem.</text>
+<text x="40" y="874" font-family="monospace" font-size="11" fill="#fca5a5">• Constante que multiplica sai ao QUADRADO (e some o sinal); constante somada simplesmente desaparece.</text>
+<text x="40" y="898" font-family="monospace" font-size="11" fill="#fde68a">• Independência ⇒ Cov = 0, mas Cov = 0 NÃO garante independência (só ausência de relação linear).</text>
+<text x="40" y="922" font-family="monospace" font-size="11" fill="#fde68a">• Var(X + X) = Var(2X) = 4 · Var(X), e não 2 · Var(X): X não é independente de si mesmo.</text>
+</svg></div></div>
                     </div>
           <div class="l2-item">
                       <div class="l2-title">Desigualdades de Markov e Chebyshev<span class="l2-toggle">&#9654;</span></div>
@@ -2593,6 +2674,11 @@
 <text x="679.6" y="106.9" xml:space="preserve" font-family="monospace" font-size="12.5" fill="#fde68a">)</text>
 </svg></div>
           </div>          </div>
+        </div>
+      </div>
+      <div class="l1-card" onclick="toggleCard(this)">
+        <div class="l1-header"><span class="icon">📐</span><span class="l1-title">Momentos, Assimetria e Curtose</span><span class="toggle">&#9654;</span></div>
+        <div class="l2-list">
           <div class="l2-item">
                       <div class="l2-title">Momentos Centrais — Hierarquia Completa<span class="l2-toggle">▶</span></div>
                       <div class="l3-pills">
@@ -2963,6 +3049,11 @@
 </svg></div>
           </div>
                     </div>
+        </div>
+      </div>
+      <div class="l1-card" onclick="toggleCard(this)">
+        <div class="l1-header"><span class="icon">🧮</span><span class="l1-title">Função Geratriz de Momentos (FGM)</span><span class="toggle">&#9654;</span></div>
+        <div class="l2-list">
           <div class="l2-item">
                       <div class="l2-title">Função Geratriz de Momentos (FGM) — Aprofundamento<span class="l2-toggle">▶</span></div>
                       <div class="l3-pills">
