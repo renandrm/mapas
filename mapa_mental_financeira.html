@@ -232,6 +232,25 @@
   /* ─── FULL-WIDTH OVERRIDES (cards em coluna única, largura total) ─── */
   .mm-grid.cols-2, .mm-grid.cols-3 { grid-template-columns: 1fr !important; gap: 20px !important; }
   .l1-card { width: 100%; }
+
+  /* ═══ LETRA MAIOR (dez/2026) — textos do mapa maiores e infográficos mais largos ═══ */
+  #main { max-width: 1720px; }
+  header h1 { font-size: 1.6rem; }
+  header p  { font-size: 0.92rem; }
+  .tab-btn { font-size: 0.95rem; padding: 8px 18px; }
+  .section-title .badge { font-size: 0.9rem; }
+  .section-title h2 { font-size: 1.45rem; }
+  .section-title p  { font-size: 0.95rem; }
+  .l1-header { font-size: 1.08rem; padding: 14px 18px; }
+  .l1-header .toggle { font-size: 0.85rem; }
+  .l2-item .l2-title { font-size: 1rem; }
+  .l2-item .l2-toggle { font-size: 0.8rem; }
+  .pill { font-size: 0.88rem; }
+  .expand-btn { font-size: 0.88rem; }
+  .legend { font-size: 0.86rem; }
+  .l3-pills svg { max-width: 1500px !important; }
+  .l3-pills svg[viewBox^="0 0 960 "] { max-width: 1220px !important; }
+  .svg-zoom-box { width: 96vw; max-width: 1900px; }
 </style>
 </head>
 <body>
@@ -1623,6 +1642,93 @@
 
               <text x="480" y="182" text-anchor="middle" font-family="monospace" font-size="9" fill="#475569">Clique para ampliar</text>
             </svg>
+<div class="svg-row"><!--mkCapContDemo--><svg viewBox="0 0 1180 792" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:1180px;display:block;margin:8px auto;cursor:zoom-in;">
+<rect width="1180" height="792" rx="12" fill="#0f172a"/>
+<rect x="20" y="12" width="1140" height="46" rx="8" fill="#1e1040" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="590" y="34" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle" fill="#a78bfa">CAPITALIZAÇÃO CONTÍNUA — DEMONSTRAÇÃO DE M = C · e<tspan baseline-shift="super" font-size="72%">δ·t</tspan></text>
+<text x="590" y="51" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">É o juro composto com a taxa nominal δ capitalizada infinitas vezes por período (n → ∞)</text>
+<text x="20" y="82" font-family="monospace" font-size="14" font-weight="bold" fill="#fbbf24">① PASSO A PASSO</text>
+<rect x="20" y="90" width="1140" height="38" rx="7" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<circle cx="44" cy="109" r="11" fill="#4c1d95"/>
+<text x="44" y="113" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">1</text>
+<text x="66" y="113" font-family="monospace" font-size="11" font-weight="bold" fill="#c4b5fd">Taxa nominal δ capitalizada n vezes por período</text>
+<text x="420" y="114" font-family="monospace" font-size="13" font-weight="bold" fill="#f1f5f9">M = C · (1 + δ/n)<tspan baseline-shift="super" font-size="72%">n·t</tspan></text>
+<text text-anchor="end" x="1140" y="113" font-family="monospace" font-size="10.5" fill="#94a3b8">taxa por subperíodo = δ/n · capitalizações = n·t</text>
+<rect x="20" y="134" width="1140" height="38" rx="7" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<circle cx="44" cy="153" r="11" fill="#4c1d95"/>
+<text x="44" y="157" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">2</text>
+<text x="66" y="157" font-family="monospace" font-size="11" font-weight="bold" fill="#c4b5fd">Troca de variável: m = n/δ  (logo n = m·δ)</text>
+<text x="420" y="158" font-family="monospace" font-size="13" font-weight="bold" fill="#f1f5f9">M = C · (1 + 1/m)<tspan baseline-shift="super" font-size="72%">m·δ·t</tspan> = C · [(1 + 1/m)<tspan baseline-shift="super" font-size="72%">m</tspan>]<tspan baseline-shift="super" font-size="72%">δ·t</tspan></text>
+<text text-anchor="end" x="1140" y="157" font-family="monospace" font-size="10.5" fill="#94a3b8">isola o formato do limite fundamental</text>
+<rect x="20" y="178" width="1140" height="38" rx="7" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<circle cx="44" cy="197" r="11" fill="#4c1d95"/>
+<text x="44" y="201" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">3</text>
+<text x="66" y="201" font-family="monospace" font-size="11" font-weight="bold" fill="#c4b5fd">n → ∞  implica  m → ∞: limite fundamental</text>
+<text x="420" y="202" font-family="monospace" font-size="13" font-weight="bold" fill="#f1f5f9">lim (1 + 1/m)<tspan baseline-shift="super" font-size="72%">m</tspan> = e ≈ 2,71828</text>
+<text text-anchor="end" x="1140" y="201" font-family="monospace" font-size="10.5" fill="#94a3b8">m → ∞ (número de Euler)</text>
+<rect x="20" y="222" width="1140" height="38" rx="7" fill="#14321f" stroke="#86efac" stroke-width="1"/>
+<circle cx="44" cy="241" r="11" fill="#166534"/>
+<text x="44" y="245" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#f1f5f9">4</text>
+<text x="66" y="245" font-family="monospace" font-size="11" font-weight="bold" fill="#86efac">Substituindo o colchete por e</text>
+<text x="420" y="246" font-family="monospace" font-size="13" font-weight="bold" fill="#86efac">M = C · e<tspan baseline-shift="super" font-size="72%">δ·t</tspan></text>
+<text text-anchor="end" x="1140" y="245" font-family="monospace" font-size="10.5" fill="#94a3b8">δ = taxa instantânea (força de juros)</text>
+<text x="20" y="290" font-family="monospace" font-size="14" font-weight="bold" fill="#fbbf24">② VENDO O LIMITE — C = 1.000 · δ = 12% a.a. · t = 1 ano</text>
+<rect x="20" y="298" width="1140" height="24" rx="5" fill="#334155"/>
+<text x="150" y="314.5" font-family="monospace" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#fbbf24">CAPITALIZAÇÃO</text>
+<text x="330" y="314.5" font-family="monospace" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#fbbf24">n (vezes por ano)</text>
+<text x="620" y="314.5" font-family="monospace" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#fbbf24">CONTA</text>
+<text x="950" y="314.5" font-family="monospace" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#fbbf24">MONTANTE</text>
+<rect x="20" y="322" width="1140" height="24" fill="#1e293b"/>
+<text x="150" y="338.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">Anual</text>
+<text x="330" y="338.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1</text>
+<text x="620" y="338.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.000 × 1,12</text>
+<text x="950" y="338.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.120,00</text>
+<rect x="20" y="346" width="1140" height="24" fill="#172033"/>
+<text x="150" y="362.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">Semestral</text>
+<text x="330" y="362.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">2</text>
+<text x="620" y="362.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.000 × 1,06<tspan baseline-shift="super" font-size="72%">2</tspan></text>
+<text x="950" y="362.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.123,60</text>
+<rect x="20" y="370" width="1140" height="24" fill="#1e293b"/>
+<text x="150" y="386.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">Trimestral</text>
+<text x="330" y="386.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">4</text>
+<text x="620" y="386.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.000 × 1,03<tspan baseline-shift="super" font-size="72%">4</tspan></text>
+<text x="950" y="386.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.125,51</text>
+<rect x="20" y="394" width="1140" height="24" fill="#172033"/>
+<text x="150" y="410.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">Mensal</text>
+<text x="330" y="410.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">12</text>
+<text x="620" y="410.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.000 × 1,01<tspan baseline-shift="super" font-size="72%">12</tspan></text>
+<text x="950" y="410.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.126,83</text>
+<rect x="20" y="418" width="1140" height="24" fill="#1e293b"/>
+<text x="150" y="434.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">Diária</text>
+<text x="330" y="434.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">365</text>
+<text x="620" y="434.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.000 × (1 + 0,12/365)<tspan baseline-shift="super" font-size="72%">365</tspan></text>
+<text x="950" y="434.5" font-family="monospace" font-size="11" text-anchor="middle" fill="#cbd5e1">1.127,47</text>
+<rect x="20" y="442" width="1140" height="24" fill="#14321f"/>
+<text x="150" y="458.5" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#86efac">CONTÍNUA</text>
+<text x="330" y="458.5" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#86efac">∞</text>
+<text x="620" y="458.5" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#86efac">1.000 × e<tspan baseline-shift="super" font-size="72%">0,12</tspan></text>
+<text x="950" y="458.5" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#86efac">1.127,50</text>
+<rect x="20" y="474" width="1140" height="26" rx="6" fill="#3a2f10"/>
+<text x="590" y="491.5" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#fbbf24">O montante cresce com n, mas tem TETO: C · e<tspan baseline-shift="super" font-size="72%">δ·t</tspan>. A contínua é o limite superior da capitalização composta.</text>
+<text x="20" y="526" font-family="monospace" font-size="14" font-weight="bold" fill="#fbbf24">③ OUTRO CAMINHO E CONSEQUÊNCIAS</text>
+<rect x="20" y="534" width="560" height="128" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+<text x="300" y="556" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#38bdf8">PELA TAXA INSTANTÂNEA</text>
+<text x="40" y="580" font-family="monospace" font-size="11" fill="#cbd5e1">• A cada instante o juro é proporcional ao saldo: dM/dt = δ · M</text>
+<text x="40" y="601" font-family="monospace" font-size="11" fill="#cbd5e1">• Função cuja taxa de variação é proporcional a ela mesma: exponencial</text>
+<text x="40" y="622" font-family="monospace" font-size="11" fill="#cbd5e1">• Com M(0) = C  →  M(t) = C · e<tspan baseline-shift="super" font-size="72%">δ·t</tspan></text>
+<text x="40" y="643" font-family="monospace" font-size="11" fill="#cbd5e1">• Mesmo resultado do limite: os dois caminhos se confirmam</text>
+<rect x="600" y="534" width="560" height="128" rx="8" fill="#1e293b" stroke="#86efac" stroke-width="1"/>
+<text x="880" y="556" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#86efac">CONSEQUÊNCIAS (o que a prova pede)</text>
+<text x="620" y="580" font-family="monospace" font-size="11" fill="#cbd5e1">• Taxa efetiva equivalente: 1 + i = e<tspan baseline-shift="super" font-size="72%">δ</tspan>  →  i = e<tspan baseline-shift="super" font-size="72%">δ</tspan> − 1  e  δ = ln(1 + i)</text>
+<text x="620" y="601" font-family="monospace" font-size="11" fill="#cbd5e1">• Valor presente: C = M · e<tspan baseline-shift="super" font-size="72%">−δ·t</tspan></text>
+<text x="620" y="622" font-family="monospace" font-size="11" fill="#cbd5e1">• Prazo: t = ln(M/C) ÷ δ</text>
+<text x="620" y="643" font-family="monospace" font-size="11" fill="#cbd5e1">• Dobrar o capital: t = ln 2 ÷ δ ≈ 0,693 ÷ δ</text>
+<rect x="20" y="674" width="1140" height="108" rx="10" fill="#1a0a0a" stroke="#f87171" stroke-width="1.5"/>
+<text x="40" y="700" font-family="monospace" font-size="14" font-weight="bold" fill="#f87171">⚠ PEGADINHAS DE PROVA</text>
+<text x="40" y="726" font-family="monospace" font-size="11" fill="#fca5a5">• δ é taxa NOMINAL: a efetiva é i = e<tspan baseline-shift="super" font-size="72%">δ</tspan> − 1, sempre MAIOR que δ (δ = 12% a.a.  →  i ≈ 12,75% a.a.).</text>
+<text x="40" y="750" font-family="monospace" font-size="11" fill="#fca5a5">• Contínuo supera composto e simples em QUALQUER prazo. Já composto × simples depende de t: t &lt; 1 simples maior · t = 1 iguais · t &gt; 1 composto maior.</text>
+<text x="40" y="774" font-family="monospace" font-size="11" fill="#fde68a">• A banca dá o valor de e<tspan baseline-shift="super" font-size="72%">x</tspan> ou de ln x no enunciado. Lembre: ln e = 1 e e<tspan baseline-shift="super" font-size="72%">ln a</tspan> = a.</text>
+</svg></div>
           </div>
         </div>
         <div class="l2-item">
