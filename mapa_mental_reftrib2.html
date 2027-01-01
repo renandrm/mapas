@@ -652,6 +652,23 @@
   });
 })();
 </script>
+<style id="cf-fullpage-css">
+/* cf-fullpage-v1 — abrir a lei seca ocupando toda a página */
+.cf-card .l1-header .fs-head-btn{margin-left:auto;background:#1e3a5f;color:#dbeafe;border:1px solid #3b82f6;border-radius:6px;padding:3px 10px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:'Segoe UI',sans-serif;line-height:1.4;white-space:nowrap}
+.cf-card .l1-header .fs-head-btn:hover{background:#2563eb;color:#fff;border-color:#60a5fa}
+.cf-card .l1-header .fs-head-btn.fs-on{background:#7f1d1d;color:#fecaca;border-color:#dc2626}
+.cf-card .l1-header .fs-head-btn + .toggle{margin-left:10px}
+.cf-card.fs{transform:none !important;transition:none !important;box-shadow:none !important;padding:0 28px 28px !important}
+.cf-card.fs .l1-header{padding:10px 0 !important;font-size:1rem;min-height:44px;box-sizing:border-box}
+.cf-card.fs .l1-header .toggle{display:none}
+.cf-card.fs .l3-pills{display:block !important}
+.cf-card.fs .cf-toolbar{top:44px !important}
+.cf-card.fs .cf-text{max-height:none !important;overflow:visible !important;font-size:15px;line-height:1.85;padding:22px 30px}
+body.light-mode .cf-card.fs{background:#f8fafc !important}
+body.light-mode .cf-card.fs .l1-header,body.light-mode .cf-card.fs .cf-toolbar{background:#f8fafc !important}
+body.light-mode .cf-card .l1-header .fs-head-btn{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
+body.light-mode .cf-card .l1-header .fs-head-btn.fs-on{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+</style>
 </head>
 <body>
 
@@ -3536,6 +3553,60 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   function dica(){ [].forEach.call(document.querySelectorAll('.expand-btn'), function(b){ if (!b.title) b.title='Atalho: tecla E'; }); }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', dica); else dica();
+})();
+</script>
+<script id="cf-fullpage-js">
+/* cf-fullpage-v1 — botão "Tela cheia" no cabeçalho de cada card de lei seca */
+(function(){
+  var OPEN='\u26f6 Tela cheia', CLOSE='\u2715 Fechar';
+  function labels(card,on){
+    card.querySelectorAll('.fs-btn,.fs-head-btn').forEach(function(b){ b.innerHTML=on?CLOSE:OPEN; b.classList.toggle('fs-on',on); });
+  }
+  function leave(card){
+    card.classList.remove('fs'); labels(card,false);
+    var prev=null; try{ prev=JSON.parse(card.dataset.fsPrev||'null'); }catch(e){}
+    if(prev){
+      card.classList.toggle('open',!!prev.open);
+      card.querySelectorAll('.l2-item').forEach(function(it,i){ it.classList.toggle('open',!!prev.items[i]); });
+    }
+    delete card.dataset.fsPrev;
+  }
+  window.cfFullCard=function(btn){
+    var card=btn.closest('.cf-card')||btn.closest('.l1-card'); if(!card) return;
+    var on=!card.classList.contains('fs');
+    document.querySelectorAll('.cf-card.fs').forEach(function(c){ if(c!==card) leave(c); });
+    if(on){
+      var items=card.querySelectorAll('.l2-item');
+      card.dataset.fsPrev=JSON.stringify({open:card.classList.contains('open'),items:Array.prototype.map.call(items,function(it){return it.classList.contains('open');})});
+      card.classList.add('open');
+      items.forEach(function(it){ it.classList.add('open'); });
+      card.classList.add('fs'); labels(card,true);
+      document.body.classList.add('fs-lock');
+      card.scrollTop=0;
+    } else {
+      leave(card);
+      document.body.classList.remove('fs-lock');
+      try{ card.scrollIntoView({block:'nearest'}); }catch(e){}
+    }
+  };
+  window.cfFull=window.cfFullCard;   /* o botão da barra de ferramentas passa a usar a mesma lógica */
+  function addHeadBtns(){
+    document.querySelectorAll('.cf-card > .l1-header').forEach(function(hd){
+      if(hd.querySelector('.fs-head-btn')) return;
+      var b=document.createElement('button');
+      b.type='button'; b.className='fs-head-btn';
+      b.title='Abrir a lei seca ocupando toda a página (Esc fecha)';
+      b.innerHTML=OPEN;
+      b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); window.cfFullCard(b); });
+      hd.insertBefore(b, hd.querySelector('.toggle'));
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addHeadBtns); else addHeadBtns();
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape') return;
+    var c=document.querySelector('.cf-card.fs'); if(!c) return;
+    var b=c.querySelector('.fs-head-btn')||c.querySelector('.fs-btn'); if(b) window.cfFullCard(b);
+  });
 })();
 </script>
 </body>
